@@ -1,7 +1,7 @@
-    import dotenv from "dotenv";
-    dotenv.config();
+        import dotenv from "dotenv";
+        dotenv.config();
 
-import express from "express"
+    import express from "express"
 import connectDb from "./config/db.js";
 import chatRouter from "./routes/chat.routes.js"
 // import cors from "cors"

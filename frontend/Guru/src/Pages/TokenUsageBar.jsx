@@ -6,7 +6,7 @@ import axios from "axios";
 import {
     ArrowLeft,
     ArrowRight,
-    ArrowUpRight, 
+    ArrowUpRight,
     Zap,
     Sparkles,
     RefreshCw,
@@ -48,16 +48,32 @@ const TokenStatus = () => {
             setLoading(true);
             setError("");
 
-            const { data } = await axios.get(
-                "/api/v1/token/balance",
-                { withCredentials: true }
-            );
+            // const { data } = await axios.get(
+            //     "/api/v1/token/balance",
+            //     { withCredentials: true }
+            // );
 
-            setTokenData({
-                totalTokens: Number(data.totalTokens) || 0,
-                remainingTokens: Number(data.remainingTokens) || 0,
-                usageHistory: data.usageHistory || [],
-            });
+            // setTokenData({
+            //     totalTokens: Number(data.totalTokens) || 0,
+            //     remainingTokens: Number(data.remainingTokens) || 0,
+            //     usageHistory: data.usageHistory || [],
+            // });
+
+            const mockTokenData = {
+                totalTokens: 10000,
+                remainingTokens: 7250,
+                usageHistory: [
+                    { date: "Nov 09", usedTokens: 320 },
+                    { date: "Nov 10", usedTokens: 450 },
+                    { date: "Nov 11", usedTokens: 280 },
+                    { date: "Nov 12", usedTokens: 620 },
+                    { date: "Nov 13", usedTokens: 510 },
+                    { date: "Nov 14", usedTokens: 370 },
+                    { date: "Nov 15", usedTokens: 200 },
+                ],
+            };
+
+            setTokenData(mockTokenData);
 
         } catch (err) {
             console.error("Token API Error:", err);
@@ -263,10 +279,10 @@ const TokenStatus = () => {
 
                                         <div className="mt-6 flex items-center gap-2">
                                             <span className={`h-2 w-2 rounded-full ${remainingTokens === 0
-                                                    ? "bg-red-400"
-                                                    : remainingPercentage <= 20
-                                                        ? "bg-amber-400"
-                                                        : "bg-emerald-400"
+                                                ? "bg-red-400"
+                                                : remainingPercentage <= 20
+                                                    ? "bg-amber-400"
+                                                    : "bg-emerald-400"
                                                 }`} />
 
                                             <span className="text-xs text-[#D8CFBC]/75">
@@ -330,8 +346,8 @@ const TokenStatus = () => {
                                                     key={item}
                                                     onClick={() => setPeriod(item)}
                                                     className={`rounded-full px-4 py-2 text-[11px] font-medium transition ${period === item
-                                                            ? "bg-[#D8CFBC] text-[#11120D]"
-                                                            : "text-[#D8CFBC]/60 hover:text-[#FFFBF4]"
+                                                        ? "bg-[#D8CFBC] text-[#11120D]"
+                                                        : "text-[#D8CFBC]/60 hover:text-[#FFFBF4]"
                                                         }`}
                                                 >
                                                     {item === "7d" ? "7 days" : "30 days"}

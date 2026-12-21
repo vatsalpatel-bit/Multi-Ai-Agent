@@ -55,6 +55,7 @@ const Checkout = () => {
 
     const [loading, setLoading] = useState(true);
     const [paymentLoading, setPaymentLoading] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
@@ -373,7 +374,11 @@ const Checkout = () => {
             <Navbar />
 
             <div className="flex">
-                <Sidebar />
+                <Sidebar
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
+                    onOpen={() => setIsSidebarOpen(true)}
+                />
 
                 <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10">
                     <div className="mx-auto max-w-6xl">
@@ -449,11 +454,10 @@ const Checkout = () => {
                                         onClick={() =>
                                             setSelectedPayment("razorpay")
                                         }
-                                        className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${
-                                            selectedPayment === "razorpay"
-                                                ? "border-[#D8CFBC] bg-[#D8CFBC]/[0.07]"
-                                                : "border-white/[0.08] bg-[#11120D] hover:border-white/20"
-                                        }`}
+                                        className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${selectedPayment === "razorpay"
+                                            ? "border-[#D8CFBC] bg-[#D8CFBC]/[0.07]"
+                                            : "border-white/[0.08] bg-[#11120D] hover:border-white/20"
+                                            }`}
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D8CFBC]/10 text-[#D8CFBC]">
@@ -478,11 +482,10 @@ const Checkout = () => {
                                             </div>
 
                                             <span
-                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                                                    selectedPayment === "razorpay"
-                                                        ? "border-[#D8CFBC]"
-                                                        : "border-[#77766D]"
-                                                }`}
+                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selectedPayment === "razorpay"
+                                                    ? "border-[#D8CFBC]"
+                                                    : "border-[#77766D]"
+                                                    }`}
                                             >
                                                 {selectedPayment === "razorpay" && (
                                                     <span className="h-2.5 w-2.5 rounded-full bg-[#D8CFBC]" />
@@ -497,11 +500,10 @@ const Checkout = () => {
                                         onClick={() =>
                                             setSelectedPayment("googlepay")
                                         }
-                                        className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${
-                                            selectedPayment === "googlepay"
-                                                ? "border-[#D8CFBC] bg-[#D8CFBC]/[0.07]"
-                                                : "border-white/[0.08] bg-[#11120D] hover:border-white/20"
-                                        }`}
+                                        className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${selectedPayment === "googlepay"
+                                            ? "border-[#D8CFBC] bg-[#D8CFBC]/[0.07]"
+                                            : "border-white/[0.08] bg-[#11120D] hover:border-white/20"
+                                            }`}
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[#FFFBF4]">
@@ -519,11 +521,10 @@ const Checkout = () => {
                                             </div>
 
                                             <span
-                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                                                    selectedPayment === "googlepay"
-                                                        ? "border-[#D8CFBC]"
-                                                        : "border-[#77766D]"
-                                                }`}
+                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selectedPayment === "googlepay"
+                                                    ? "border-[#D8CFBC]"
+                                                    : "border-[#77766D]"
+                                                    }`}
                                             >
                                                 {selectedPayment === "googlepay" && (
                                                     <span className="h-2.5 w-2.5 rounded-full bg-[#D8CFBC]" />
