@@ -28,7 +28,8 @@ const startServer = async () => {
         await connectDb();
 
         const server = app.listen(PORT, () => {
-            console.log(`Server running on PORT:${PORT}`);
+            console.log(`Server running on PORT:\x1b[42;30m ${PORT} \x1b[0m\nService is \x1b[46;30m Auth \x1b[0m`);
+            //  ANSI escape codes for highlight the port and service name
         });
 
         const shutdown = (signal) => {

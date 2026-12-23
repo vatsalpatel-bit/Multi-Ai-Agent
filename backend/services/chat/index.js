@@ -1,7 +1,7 @@
-        import dotenv from "dotenv";
-        dotenv.config();
+import dotenv from "dotenv";
+dotenv.config();
 
-    import express from "express"
+import express from "express"
 import connectDb from "./config/db.js";
 import chatRouter from "./routes/chat.routes.js"
 // import cors from "cors"
@@ -24,7 +24,8 @@ const startServer = async () => {
         await connectDb();
 
         const server = app.listen(PORT, () => {
-            console.log(`Server running on PORT:${PORT}`);
+            console.log(`Server running on PORT:\x1b[42;30m ${PORT} \x1b[0m\nService is \x1b[46;30m Chat \x1b[0m`);
+            //  ANSI escape codes for highlight the port and service name
         });
 
         const shutdown = (signal) => {

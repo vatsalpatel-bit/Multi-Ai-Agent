@@ -2,6 +2,8 @@ import Wallet from "../models/wallet.model.js";
 
 export const getOrCreateWallet = async (req, res) => {
     try {
+
+        console.log("Auth request reach");
         const userId = req.headers["x-user-id"];
         const userType = req.headers["x-user-type"];
 
@@ -28,7 +30,7 @@ export const getOrCreateWallet = async (req, res) => {
                 upsert: true,              // Create if not found
                 setDefaultsOnInsert: true,  // Apply schema defaults on insert
                 runValidators: true,        // Run schema validators
-                new: true,                  // Return the document
+                returnDocument: "after",    // Return the document
             }
         );
 

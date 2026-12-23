@@ -5,6 +5,8 @@ import express from "express"
 import connectDB from "./config/db.js";
 
 
+import walletRouter from "./routes/wallet.routes.js";
+
 // import cors from "cors"
 
 const app = express();
@@ -16,6 +18,8 @@ app.use(express.json());
 //     credentials: true
 // }))
 
+app.use("/api/v1/wallet", walletRouter);
+
 const PORT = process.env.PORT;
 
 const startServer = async () => {
@@ -23,7 +27,8 @@ const startServer = async () => {
         await connectDB();
 
         const server = app.listen(PORT, () => {
-            console.log(`Server running on PORT:${PORT}`);
+            console.log(`Server running on PORT:\x1b[42;30m ${PORT} \x1b[0m\nService is \x1b[46;30m Wallet \x1b[0m`);
+            //  ANSI escape codes for highlight the port and service name
         });
 
         const shutdown = (signal) => {
