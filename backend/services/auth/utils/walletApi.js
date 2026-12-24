@@ -1,10 +1,26 @@
 import axios from "axios";
+import { generateSignature } from "./generateSignature";
 
 
-export const getOrCreateWalletApi = async (walletServiceHeaders) => {
+export const getOrCreateWalletApi = async (userId) => {
     try {
-        const res = await axios.post(`${process.env.WALLET_SERVICE_URL}/api/v1/wallet/get/w`, {}, {
-            headers: walletServiceHeaders
+        const path = "/internal/wallet/create";
+        const timestamp = Date.now().toString();
+        const nonce = crypto.randomUUID();
+        const body = JSON.stringify({ userId });
+
+
+        const signature = generateSignature("POST", path, timestamp, nonce, body);
+
+
+        const res = await axios.post(`${process.env.WALLET_SERVICE_URL}/${path}`, body, {
+            headers: {
+                "Content-Type": "application/json",
+                "x-signature": signature,
+                "x-timestamp": timestamp,
+                "x-nonce": nonce,
+            },
+            timeout: 5000,
         });
         return res.data;
     } catch (error) {
@@ -15,3 +31,6 @@ export const getOrCreateWalletApi = async (walletServiceHeaders) => {
         })
     }
 }
+
+
+

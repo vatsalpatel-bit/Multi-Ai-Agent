@@ -3,17 +3,6 @@ import Wallet from "../models/wallet.model.js";
 export const getOrCreateWallet = async (req, res) => {
     try {
 
-        console.log("Auth request reach");
-        const userId = req.headers["x-user-id"];
-        const userType = req.headers["x-user-type"];
-
-        if (!userId || userType !== 'user') {
-            return res.status(401).json({
-                success: false,
-                message: "Unauthorized"
-            });
-        };
-
         const wallet = await Wallet.findOneAndUpdate(
             { userId },
             {

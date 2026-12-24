@@ -42,13 +42,8 @@ export const loginApi = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000,
         })
 
-        const walletServiceHeaders = {
-            "x-user-id": user?.id,
-            "x-user-type": "user"
-        };
+        await getOrCreateWalletApi(user.id);
 
-        await getOrCreateWalletApi(walletServiceHeaders);
-        
         return res.status(200).json({
             success: true,
             user,
