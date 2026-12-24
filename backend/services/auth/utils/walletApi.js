@@ -4,6 +4,7 @@ import { generateSignature } from "./generateSignature.js";
 
 export const getOrCreateWalletApi = async (userId) => {
     try {
+
         const path = "/internal/wallet/create";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
@@ -11,9 +12,8 @@ export const getOrCreateWalletApi = async (userId) => {
 
 
         const signature = generateSignature("POST", path, timestamp, nonce, body);
-
-
-        const res = await axios.post(`${process.env.WALLET_SERVICE_URL}/${path}`, body, {
+   
+        const res = await axios.post(`${process.env.WALLET_SERVICE_URL}${path}`, body, {
             headers: {
                 "Content-Type": "application/json",
                 "x-signature": signature,

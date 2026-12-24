@@ -2,7 +2,8 @@ import Wallet from "../models/wallet.model.js";
 
 export const getOrCreateWallet = async (req, res) => {
     try {
-
+        const userId = req.body.userId;
+        console.log(userId)
         const wallet = await Wallet.findOneAndUpdate(
             { userId },
             {
