@@ -26,8 +26,6 @@ export const verifySignature = async (req, res, next) => {
             });
         };
 
-        console.log(req.originalUrl);
-
         const expectedSignature = generateSignature(
             req.method,
             req.originalUrl,
@@ -37,13 +35,13 @@ export const verifySignature = async (req, res, next) => {
         );
 
         const isValid = crypto.timingSafeEqual(Buffer.from(signature, "hex"), Buffer.from(expectedSignature, "hex"))
-        console.log("1")
+
         if (!isValid) {
             return res.status(401).json({
                 message: "Invalid signature",
             });
         }
-        console.log("2")
+
         const result = await redis.set(
             `wallet:nonce:${nonce}`,
             "1",
@@ -58,13 +56,13 @@ export const verifySignature = async (req, res, next) => {
                 message: "Request already processed",
             });
         }
-        console.log("3")
+
         if (result !== "OK") {
             return res.status(401).json({
                 message: "Request already processed",
             });
         }
-        console.log("4")
+
         try {
             req.body = JSON.parse(req.body.toString("utf8"));
         } catch {
