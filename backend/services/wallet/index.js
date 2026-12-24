@@ -10,7 +10,7 @@ import walletRouter from "./routes/wallet.routes.js";
 // import cors from "cors"
 
 const app = express();
-
+app.use("/internal/wallet", walletRouter)
 app.use(express.json());
 
 // app.use(cors({
@@ -18,7 +18,6 @@ app.use(express.json());
 //     credentials: true
 // }))
 
-app.use("/api/v1/wallet", walletRouter);
 
 const PORT = process.env.PORT;
 

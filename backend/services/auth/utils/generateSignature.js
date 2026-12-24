@@ -1,7 +1,9 @@
+import dotenv from "dotenv"
+dotenv.config();
 import crypto from "node:crypto";
 
 const secret = process.env.WALLET_API_SECRET;
-
+console.log(secret)
 if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) {
     throw new Error("Invalid WALLET_API_SECRET");
 };

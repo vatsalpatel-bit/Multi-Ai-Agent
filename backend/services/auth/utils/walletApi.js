@@ -1,5 +1,5 @@
 import axios from "axios";
-import { generateSignature } from "./generateSignature";
+import { generateSignature } from "./generateSignature.js";
 
 
 export const getOrCreateWalletApi = async (userId) => {

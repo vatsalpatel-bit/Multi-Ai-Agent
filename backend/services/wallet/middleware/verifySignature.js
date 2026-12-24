@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { buffer } from "node:stream/consumers";
-import redis from "../../../shared/redis/redis";
+import redis from "../../../shared/redis/redis.js";
 export const verifySignature = async (req, res, next) => {
     try {
         const signature = req.get("x-signature");
