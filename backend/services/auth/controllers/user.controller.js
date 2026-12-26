@@ -4,7 +4,6 @@ import User from "../models/user.model.js";
 import redis from "../../../shared/redis/redis.js";
 import { getOrCreateWalletApi } from "../utils/walletApi.js";
 
-
 export const loginApi = async (req, res) => {
     try {
         const { token } = req.body;
