@@ -20,3 +20,6 @@ export const getAgentPrice = (agent) => {
     }
     return tokens;
 }
+
+export const getMinAgentPrice = Math.min(...Object.values(AGENT_PRICING))
+
