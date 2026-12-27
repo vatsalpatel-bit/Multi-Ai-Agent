@@ -28,6 +28,17 @@ const reservationSchema = new mongoose.Schema({
         validate: Number.isSafeInteger,
         immutable: true,
     },
+    status: {
+        type: String,
+        required: true,
+        enum: [
+            "RESERVED",
+            "CONSUMED",
+            "RELEASED",
+            "EXPIRED",
+        ],
+        default: "RESERVED",
+    },
     expiresAt: {
         type: Date,
         required: true,
