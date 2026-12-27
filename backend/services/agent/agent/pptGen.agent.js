@@ -1,3 +1,4 @@
+import { success } from "zod";
 import { getAgent } from "../config/llmModels.js"
 import { uploadBufferToS3 } from "../config/s3Service.js";
 import { generatePPT } from "../utils/generatePpt.js";
@@ -127,6 +128,8 @@ ${state.prompt}`;
         );
         console.log("4")
         return {
+            ...state,
+            success: true,
             aiResponse: `# PowerPoint Generated Successfully
 
 **${data.title}**
@@ -136,9 +139,19 @@ Your presentation is ready with 6 content slides and a cover slide.
 [Download PowerPoint](${downloadUrl})
 
 Link expires in 60 minutes.`,
+            error: null
 
         };
     } catch (error) {
+        return {
+            ...state,
+            success: false,
+            aiResponse: `# PowerPoint Generation Failed
 
+We couldn't generate your presentation due to a technical issue.
+
+Please try again in a few moments. If the problem persists, try simplifying your prompt.`,
+            error: "PPT_GENERATE_FAILED"
+        }
     }
 }

@@ -48,6 +48,7 @@ ${state.prompt}
         const image = [url];
         return {
             ...state,
+            success: true,
             searchImages: image,
             aiResponse: `
 
@@ -55,9 +56,19 @@ ${state.prompt}
 
 ⏳ Link expires in 60 minutes.
 `,
+            error: null,
 
         }
     } catch (error) {
+        return {
+            ...state,
+            aiResponse: `# PowerPoint Generation Failed
 
+We encountered an issue while generating your presentation.
+
+Please try again in a few moments. If the problem continues, try providing a shorter or more specific prompt.`,
+            success: false,
+            error: "IMAGE_GENERATE_FAILED"
+        }
     }
 }

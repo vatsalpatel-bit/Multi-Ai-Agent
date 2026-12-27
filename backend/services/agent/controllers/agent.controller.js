@@ -2,6 +2,8 @@ import { addMessage } from "../config/memory.js";
 import { graph } from "../graph/graph.js";
 import axios from "axios";
 import redis from "../../../shared/redis/redis.js";
+import { checkBalanceApi, consumeTokensApi, releaseTokensApi, reserveTokenApi } from "../utils/walletApi.js";
+import { router } from "../graph/router.js";
 
 export const agentApi = async (req, res) => {
     try {
@@ -16,6 +18,78 @@ export const agentApi = async (req, res) => {
 
         const userId = req.headers["x-user-id"];
         const userType = req.headers["x-user-type"];
+
+        if (!userId || !userType) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        if (userType === "user" || !agent || agent === "Auto") {
+            try {
+
+                const balance = await checkBalanceApi(userId);
+
+                if (balance?.success !== true) {
+                    return res.status(503).json({
+                        success: false,
+                        message: "Unable to verify wallet balance",
+                    });
+                }
+
+            } catch (error) {
+
+                const status = error.response?.status;
+                const data = error.response?.data;
+
+                if (status === 402) {
+                    return res.status(402).json({
+                        success: false,
+                        message: "Insufficient tokens",
+                        remainingTokens: data?.remainingTokens,
+                        requiredTokens: data?.requiredTokens,
+                    });
+                }
+
+                if (status === 404) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Wallet not found",
+                    });
+                }
+
+                console.error("Wallet API error:", error.message);
+
+                return res.status(503).json({
+                    success: false,
+                    message: "Wallet service unavailable",
+                });
+            }
+        } else if (userType !== "guest") {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid user type",
+            });
+        }
+
+        const { agent: selectedAgent } = await router({
+            prompt: prompt.trim(),
+            agent,
+        });
+
+        const reservation = await reserveTokenApi({
+            userId,
+            requestId,
+            agent: selectedAgent,
+        });
+
+        if (!reservation?.success || reservation.duplicate) {
+            return res.status(409).json({
+                success: false,
+                message: "Reservation unavailable or already processed",
+            });
+        }
 
         const chatServiceHeaders = {
             "x-user-id": userId,
@@ -48,12 +122,50 @@ export const agentApi = async (req, res) => {
         );
 
         // Generate AI response
-        const result = await graph.invoke({
-            conversationId: currentConversationId,
-            prompt: prompt.trim(),
+        let result;
+
+        try {
+
+            result = await graph.invoke({
+                conversationId: currentConversationId,
+                prompt: prompt.trim(),
+                userId,
+                agent: selectedAgent,
+            });
+
+            // Validate AI response
+            if (
+                result?.success !== true ||
+                !result.aiResponse.trim()
+            ) {
+                throw new Error(
+                    result?.error || "AI_GENERATION_FAILED"
+                );
+            }
+
+        } catch (error) {
+
+            // AI generation failed
+            await releaseTokensApi({
+                userId,
+                requestId,
+            });
+
+            return res.status(502).json({
+                success: false,
+                message: "AI generation failed",
+            });
+        }
+
+        // AI generation successful
+        const consumption = await consumeTokensApi({
             userId,
-            agent: agent
+            requestId,
         });
+
+        if (!consumption?.success) {
+            throw new Error("TOKEN_CONSUMPTION_NOT_CONFIRMED");
+        }
         // console.log(result)
         const response = typeof result.aiResponse === "string"
             ? result.aiResponse.trim()

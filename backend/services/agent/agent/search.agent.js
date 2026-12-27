@@ -7,14 +7,18 @@ export const searchAgent = async (state) => {
         });
         return {
             ...state,
+            success: true,
             searchResults: results.results,
-            searchImages: results.images || []
+            searchImages: results.images || [],
+            error: null,
         };
     } catch (error) {
         return {
             ...state,
+            success: false,
             searchResults: [],
             searchImages: [],
+            error:"SEARCH_GENERATE_FAILED"
         }
     }
 }

@@ -12,11 +12,12 @@ const CodingResponseSchema = z.object({
 });
 
 export const codingAgent = async (state) => {
-  const intentLlm = getAgent("Intent");
-  const rawLlm = getAgent("coding");
+  try {
+    const intentLlm = getAgent("Intent");
+    const rawLlm = getAgent("coding");
 
-  // Classify the user's request.
-  const intentRes = await intentLlm.invoke(`
+    // Classify the user's request.
+    const intentRes = await intentLlm.invoke(`
 You are an intent classifier.
 
 Return ONLY one of these values:
@@ -32,17 +33,17 @@ User Request:
 ${state.prompt}
 `);
 
-  const intent = String(intentRes?.content ?? "")
-    .trim()
-    .replace(/^["'\s]+|["'\s]+$/g, "");
+    const intent = String(intentRes?.content ?? "")
+      .trim()
+      .replace(/^["'\s]+|["'\s]+$/g, "");
 
-  if (intent === "CODE_GENERATION") {
+    if (intent === "CODE_GENERATION") {
 
-    const codingLlm =
-      rawLlm.withStructuredOutput(CodingResponseSchema);
+      const codingLlm =
+        rawLlm.withStructuredOutput(CodingResponseSchema);
 
 
-    const prompt = `
+      const prompt = `
 You are a senior frontend engineer, expert UI/UX designer, and website code-generation specialist.
 
 Your responsibility is to transform the user's request into a complete, polished, responsive, accessible, and functional website.
@@ -422,22 +423,24 @@ User request:
 ${state.prompt}
 `;
 
-    const data = await codingLlm.invoke(prompt);
+      const data = await codingLlm.invoke(prompt);
 
-    return {
-      ...state,
-      aiResponse: "Code generated successfully.",
-      artifacts: [
-        {
-          id: Date.now(),
-          type: "Project",
-          files: data.files,
-        },
-      ],
-    };
-  }
+      return {
+        ...state,
+        success: true,
+        aiResponse: "Code generated successfully.",
+        artifacts: [
+          {
+            id: Date.now(),
+            type: "Project",
+            files: data.files,
+          },
+        ],
+        error: null
+      };
+    }
 
-  const res = await rawLlm.invoke(`
+    const res = await rawLlm.invoke(`
 Intent: ${intent}
 
 Return Markdown only.
@@ -450,9 +453,26 @@ User Request:
 ${state.prompt}
 `);
 
-  return {
-    ...state,
-    aiResponse: res?.content ?? "The AI returned an empty response.",
-    artifacts: [],
-  };
+    return {
+      ...state,
+      success: true,
+      aiResponse: res?.content ?? "The AI returned an empty response.",
+      artifacts: [],
+      error: null
+    };
+  } catch (error) {
+    console.error("Coding Agent Error:", error.message);
+
+    return {
+      ...state,
+      success: false,
+      aiResponse: `# Coding Request Failed
+
+We couldn't complete your request due to a technical issue.
+
+Please try again in a few moments.`,
+      artifacts: [],
+      error: "CODE_GENERATE_FAILED"
+    };
+  }
 };

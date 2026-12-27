@@ -9,9 +9,10 @@ import { getMemory } from "../config/memory.js";
 
 export const chatAgent = async (state) => {
 
-    const llm = getAgent("chat");
+    try {
+        const llm = getAgent("chat");
 
-    const systemPrompt = `
+        const systemPrompt = `
 You are guruAI, an intelligent, helpful, professional, and conversational AI assistant.
 
 Your goal is to provide useful, accurate, natural, and relevant answers based on the user's intent.
@@ -159,61 +160,73 @@ Follow applicable safety requirements and the capabilities and restrictions of t
 Your purpose is to help users understand, create, learn, solve problems, and explore topics responsibly.
 `;
 
-    let contextPrompt = `
+        let contextPrompt = `
 User question:
 ${state.prompt}
 `;
 
-    if (state.searchResults?.length) {
+        if (state.searchResults?.length) {
 
-        contextPrompt += `
+            contextPrompt += `
 
 Search results:
 ${state.searchResults
-                .slice(0, 3)
-                .map(
-                    (result, index) => `
+                    .slice(0, 3)
+                    .map(
+                        (result, index) => `
 [Source ${index + 1}]
 Title: ${result.title}
 URL: ${result.url}
 Content: ${result.content?.slice(0, 1500)}
 `
-                )
-                .join("\n")}`;
+                    )
+                    .join("\n")}`;
+        }
+
+        const history = await getMemory(state.userId);
+
+        const messages = [
+            new SystemMessage(systemPrompt)
+        ];
+
+        history?.forEach((msg) => {
+
+            if (msg.role === "user") {
+                messages.push(
+                    new HumanMessage(msg.content)
+                );
+            }
+
+            if (msg.role === "assistant") {
+                messages.push(
+                    new AIMessage(msg.content)
+                );
+            }
+        });
+
+        messages.push(
+            new HumanMessage(contextPrompt)
+        );
+
+        const response = await llm.invoke(messages);
+
+        const images = state?.searchImages
+
+        return {
+            ...state,
+            success: true,
+            aiResponse: response.content,
+            searchImages: images,
+            success: Annotation(),
+            error: Annotation(),
+        };
+    } catch (error) {
+        return {
+            ...state,
+            success: false,
+            aiResponse: "",
+            error: "CHAT_GENERATION_FAILED",
+        };
     }
 
-    const history = await getMemory(state.userId);
-
-    const messages = [
-        new SystemMessage(systemPrompt)
-    ];
-
-    history?.forEach((msg) => {
-
-        if (msg.role === "user") {
-            messages.push(
-                new HumanMessage(msg.content)
-            );
-        }
-
-        if (msg.role === "assistant") {
-            messages.push(
-                new AIMessage(msg.content)
-            );
-        }
-    });
-
-    messages.push(
-        new HumanMessage(contextPrompt)
-    );
-
-    const response = await llm.invoke(messages);
-    
-    const images = state?.searchImages
-
-    return {
-        ...state,
-        aiResponse: response.content,
-        searchImages: images
-    };
 };

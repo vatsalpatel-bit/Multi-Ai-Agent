@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Wallet from "../models/wallet.model.js";
 import { getMinAgentPrice } from "../config/agentPricing.js";
+import { reserveTokens } from "../services/token.service.js";
 
 export const getOrCreateWallet = async (req, res) => {
     try {
@@ -48,7 +49,7 @@ export const getOrCreateWallet = async (req, res) => {
                         totalTokens: existing.totalTokens,
                         remainingTokens: existing.remainingTokens,
                         reservedTokens: existing.reservedTokens,
-                        totalConsumed: existingt.totalConsumed,
+                        totalConsumed: existing.totalConsumed,
                     }
                 })
             }
@@ -102,7 +103,7 @@ export const checkBalance = async (req, res) => {
             success: true,
             message: "Eligible to execute router",
             remainingTokens: wallet.remainingTokens,
-            minimumRequired: MIN_AGENT_PRICE,
+            minimumRequired: getMinAgentPrice,
         });
 
     } catch (error) {
@@ -114,6 +115,107 @@ export const checkBalance = async (req, res) => {
         });
     }
 };
+
+export const reserveBalance = async (req, res) => {
+    try {
+        const {
+            userId,
+            requestId,
+            agent,
+        } = req.body ?? {};
+
+        if (!mongoose.isObjectIdOrHexString(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID",
+            });
+        }
+
+        if (
+            typeof requestId !== "string" ||
+            !/^[a-zA-Z0-9_-]{16,100}$/.test(requestId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request ID",
+            });
+        }
+
+        if (typeof agent !== "string" || !agent.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid agent",
+            });
+        }
+        const result = await reserveTokens({
+            userId,
+            agent,
+            requestId,
+        })
+
+        if (result.duplicate) {
+            return res.status(409).json({
+                success: false,
+                message: "Request already submitted",
+                ...result,
+            });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Tokens reserved successfully",
+            ...result,
+        });
+
+    } catch (error) {
+        const errors = {
+            INVALID_AGENT: {
+                status: 400,
+                message: "Invalid agent",
+            },
+
+            INSUFFICIENT_TOKENS: {
+                status: 402,
+                message: "Insufficient tokens",
+            },
+
+            WALLET_NOT_FOUND: {
+                status: 404,
+                message: "Wallet not found",
+            },
+
+            REQUEST_ID_CONFLICT: {
+                status: 409,
+                message: "Request ID conflict",
+            },
+        };
+
+        const knownError = Object.hasOwn(errors, error.message)
+            ? errors[error.message]
+            : null;
+
+        if (knownError) {
+            return res.status(knownError.status).json({
+                success: false,
+                message: knownError.message,
+            });
+        }
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Duplicate operation",
+            });
+        }
+
+        console.error("Reserve error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Server error",
+        });
+    }
+}
 
 
 

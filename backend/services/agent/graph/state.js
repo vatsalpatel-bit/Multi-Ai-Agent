@@ -9,4 +9,6 @@ export const agentState = Annotation.Root({
     searchResults: Annotation(),
     searchImages: Annotation(),
     artifacts: Annotation(),
+    success: Annotation(),
+    error: Annotation(),
 })

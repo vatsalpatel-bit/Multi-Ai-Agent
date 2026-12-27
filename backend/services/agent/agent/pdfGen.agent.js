@@ -165,6 +165,8 @@ Return ONLY the final JSON object.
     }
 
     return {
+      ...state,
+      success: true,
       aiResponse: `
 # 📄 PDF Generated Successfully
 
@@ -176,6 +178,7 @@ Return ONLY the final JSON object.
 
 ⏳ Link expires in 60 minutes.
 `,
+      error: null,
     };
 
   } catch (error) {
@@ -183,6 +186,8 @@ Return ONLY the final JSON object.
     console.error("PDF Agent Error:", error);
 
     return {
+      ...state,
+      success: false,
       aiResponse: `
 ❌ **PDF Generation Failed**
 
@@ -190,6 +195,7 @@ ${error.message || "Something went wrong while generating your PDF."}
 
 Please try again.
 `,
+      error: "PDG_GENERATE_FAILED"
     };
   }
 };
