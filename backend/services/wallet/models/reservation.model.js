@@ -43,6 +43,10 @@ const reservationSchema = new mongoose.Schema({
         type: Date,
         required: true,
     },
+    completedAt: {
+        type: Date,
+        required: true,
+    },
 }, {
     timestamps: true
 });

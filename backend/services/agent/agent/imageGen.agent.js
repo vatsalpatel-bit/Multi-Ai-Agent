@@ -62,12 +62,13 @@ ${state.prompt}
     } catch (error) {
         return {
             ...state,
+            success: false,
             aiResponse: `# PowerPoint Generation Failed
 
 We encountered an issue while generating your presentation.
 
 Please try again in a few moments. If the problem continues, try providing a shorter or more specific prompt.`,
-            success: false,
+
             error: "IMAGE_GENERATE_FAILED"
         }
     }

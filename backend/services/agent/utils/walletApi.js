@@ -5,7 +5,7 @@ import { generateSignature } from "./generateSignature.js";
 export const checkBalanceApi = async (userId) => {
     try {
 
-        const path = "/internal/check-balance";
+        const path = "/internal/wallet/check-balance";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
         const body = JSON.stringify({ userId });
@@ -35,7 +35,7 @@ export const checkBalanceApi = async (userId) => {
 export const reserveTokenApi = async (userId, requestId, agent,) => {
     try {
 
-        const path = "/internal/reserve";
+        const path = "/internal/wallet/reserve";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
         const body = JSON.stringify({
@@ -68,7 +68,7 @@ export const reserveTokenApi = async (userId, requestId, agent,) => {
 export const releaseTokensApi = async (userId, requestId) => {
     try {
 
-        const path = "/internal/release";
+        const path = "/internal/wallet/release";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
         const body = JSON.stringify({
@@ -100,7 +100,7 @@ export const releaseTokensApi = async (userId, requestId) => {
 export const consumeTokensApi = async (userId, requestId) => {
     try {
 
-        const path = "/internal/consume";
+        const path = "/internal/wallet/consume";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
         const body = JSON.stringify({

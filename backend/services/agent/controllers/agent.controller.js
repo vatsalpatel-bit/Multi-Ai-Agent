@@ -7,15 +7,34 @@ import { router } from "../graph/router.js";
 
 export const agentApi = async (req, res) => {
     try {
-        const { conversationId, prompt, agent } = req.body;
+        const {
+            conversationId,
+            prompt,
+            agent,
+            requestId,
+        } = req.body ?? {};
         // console.log(agent)
-        if (!prompt || !prompt.trim()) {
+        if (typeof prompt !== "string" || !prompt.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Prompt is required"
+                message: "Valid prompt is required",
             });
         }
-
+        if (typeof agent !== "string" || !agent.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid agent is required",
+            });
+        }
+        if (
+            typeof requestId !== "string" ||
+            !/^[a-zA-Z0-9_-]{16,100}$/.test(requestId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request ID",
+            });
+        }
         const userId = req.headers["x-user-id"];
         const userType = req.headers["x-user-type"];
 
@@ -26,7 +45,16 @@ export const agentApi = async (req, res) => {
             });
         }
 
-        if (userType === "user" || !agent || agent === "Auto") {
+        const isRegisteredUser = userType === "user";
+
+        if (!["user", "guest"].includes(userType)) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid user type",
+            });
+        }
+
+        if (userType === "user" && agent == "Auto") {
             try {
 
                 const balance = await checkBalanceApi(userId);
@@ -66,66 +94,125 @@ export const agentApi = async (req, res) => {
                     message: "Wallet service unavailable",
                 });
             }
-        } else if (userType !== "guest") {
-            return res.status(403).json({
-                success: false,
-                message: "Invalid user type",
-            });
         }
 
-        const { agent: selectedAgent } = await router({
+        const routerResult = await router({
             prompt: prompt.trim(),
             agent,
         });
 
-        const reservation = await reserveTokenApi({
-            userId,
-            requestId,
-            agent: selectedAgent,
-        });
+        const selectedAgent =
+            typeof routerResult?.agent === "string"
+                ? routerResult.agent.trim()
+                : "";
 
-        if (!reservation?.success || reservation.duplicate) {
-            return res.status(409).json({
+        const allowedAgents = [
+            "chat",
+            "search",
+            "coding",
+            "pdf",
+            "ppt",
+            "imageGen",
+        ];
+
+        if (!allowedAgents.includes(selectedAgent)) {
+            return res.status(400).json({
                 success: false,
-                message: "Reservation unavailable or already processed",
+                message: "Invalid agent",
             });
+        }
+
+        let reservation;
+
+        if (isRegisteredUser) {
+            try {
+                reservation = await reserveTokenApi({
+                    userId,
+                    requestId,
+                    agent: selectedAgent,
+                });
+
+                if (reservation?.duplicate) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "Request already processed",
+                    });
+                }
+
+                if (reservation?.success !== true) {
+                    return res.status(503).json({
+                        success: false,
+                        message: "Reservation unavailable",
+                    });
+                }
+
+            } catch (error) {
+
+                const status = error.response?.status;
+
+                if (status === 402) {
+                    return res.status(402).json({
+                        success: false,
+                        message: "Insufficient tokens",
+                    });
+                }
+
+                if (status === 409) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "Request already submitted",
+                    });
+                }
+
+                return res.status(503).json({
+                    success: false,
+                    message: "Wallet service unavailable",
+                });
+            }
         }
 
         const chatServiceHeaders = {
             "x-user-id": userId,
             "x-user-type": userType
         };
+
         // await redis.del(`messages-${userId}`)
+
         let currentConversationId = conversationId;
-
-        if (!currentConversationId) {
-            const conversationRes = await axios.post(
-                `${process.env.CHAT_SERVICE_URL}/api/v1/chat/c`,
-                { message: prompt.trim() },
-                {
-                    headers: chatServiceHeaders
-                }
-            );
-
-            currentConversationId = conversationRes.data._id;
-
-        }
-        // Save user message
-        await axios.post(
-            `${process.env.CHAT_SERVICE_URL}/api/v1/chat/m`,
-            {
-                conversationId: currentConversationId,
-                role: "user",
-                content: prompt.trim()
-            },
-            { headers: chatServiceHeaders }
-        );
-
-        // Generate AI response
         let result;
 
         try {
 
+            // Create conversation
+            if (!currentConversationId) {
+
+                const conversationRes = await axios.post(
+                    `${process.env.CHAT_SERVICE_URL}/api/v1/chat/c`,
+                    {
+                        message: prompt.trim(),
+                    },
+                    {
+                        headers: chatServiceHeaders,
+                    }
+                );
+
+                currentConversationId = conversationRes.data._id;
+            }
+
+            // Save user message
+            await axios.post(
+                `${process.env.CHAT_SERVICE_URL}/api/v1/chat/m`,
+                {
+                    conversationId: currentConversationId,
+                    role: "user",
+                    content: prompt.trim(),
+                },
+                {
+                    headers: chatServiceHeaders,
+                }
+            );
+
+            // Generate AI response
             result = await graph.invoke({
                 conversationId: currentConversationId,
                 prompt: prompt.trim(),
@@ -136,6 +223,7 @@ export const agentApi = async (req, res) => {
             // Validate AI response
             if (
                 result?.success !== true ||
+                typeof result.aiResponse !== "string" ||
                 !result.aiResponse.trim()
             ) {
                 throw new Error(
@@ -145,36 +233,66 @@ export const agentApi = async (req, res) => {
 
         } catch (error) {
 
-            // AI generation failed
-            await releaseTokensApi({
-                userId,
-                requestId,
-            });
+            console.error("Generation error:", error.message);
+
+            if (isRegisteredUser && reservation?.success) {
+                try {
+                    const release = await releaseTokensApi({
+                        userId,
+                        requestId,
+                    });
+
+                    if (release?.success !== true) {
+                        throw new Error("RELEASE_NOT_CONFIRMED");
+                    }
+
+                } catch (releaseError) {
+                    console.error(
+                        "Token release failed:",
+                        requestId,
+                        releaseError.message
+                    );
+
+                    // Requires recovery through a background worker
+                }
+            }
 
             return res.status(502).json({
                 success: false,
-                message: "AI generation failed",
+                message: "Request processing failed",
             });
         }
+        let consumption;
 
-        // AI generation successful
-        const consumption = await consumeTokensApi({
-            userId,
-            requestId,
-        });
+        if (isRegisteredUser) {
+            try {
+                consumption = await consumeTokensApi({
+                    userId,
+                    requestId,
+                });
 
-        if (!consumption?.success) {
-            throw new Error("TOKEN_CONSUMPTION_NOT_CONFIRMED");
+                if (consumption?.success !== true) {
+                    throw new Error("TOKEN_CONSUMPTION_NOT_CONFIRMED");
+                }
+
+            } catch (error) {
+                console.error(
+                    "Consumption confirmation failed:",
+                    requestId,
+                    error.message
+                );
+
+                return res.status(503).json({
+                    success: false,
+                    requestId,
+                    message: "Unable to confirm token consumption.",
+                });
+            }
         }
-        // console.log(result)
-        const response = typeof result.aiResponse === "string"
-            ? result.aiResponse.trim()
-            : "";
-        const images = result?.searchImages
-        // console.log(images)
-        if (!response) {
-            throw new Error("The selected agent did not produce a response");
-        }
+
+        const response = result.aiResponse.trim();
+
+        const images = result.searchImages;
 
         // Save assistant message
         await axios.post(
@@ -208,9 +326,16 @@ export const agentApi = async (req, res) => {
             conversationId: currentConversationId,
             response,
             ...(images?.length > 0 && { images }),
-            artifacts: result.artifacts
-        });
+            artifacts: result.artifacts,
 
+            ...(isRegisteredUser && {
+                usage: {
+                    tokensUsed: consumption.tokensUsed,
+                    remainingTokens: consumption.remainingTokens,
+                    version: consumption.version,
+                },
+            }),
+        });
     } catch (error) {
         console.error(
             "AGENT API ERROR:",

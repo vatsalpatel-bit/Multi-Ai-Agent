@@ -1,5 +1,5 @@
 import express from "express"
-import { checkBalance, getOrCreateWallet, reserveBalance } from "../controllers/wallet.controller.js";
+import { checkBalance, consumeBalance, getOrCreateWallet, releaseBalance, reserveBalance } from "../controllers/wallet.controller.js";
 import { verifySignature } from "../middleware/verifySignature.js";
 
 const router = express.Router();
@@ -21,6 +21,18 @@ router.post("/reserve", express.raw({
     limit: "16kb",
     inflate: false
 }), verifySignature, reserveBalance);
+
+router.post("/release", express.raw({
+    type: "application/json",
+    limit: "16kb",
+    inflate: false
+}), verifySignature, releaseBalance);
+
+router.post("/consume", express.raw({
+    type: "application/json",
+    limit: "16kb",
+    inflate: false
+}), verifySignature, consumeBalance);
 
 
 

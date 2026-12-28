@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Wallet from "../models/wallet.model.js";
 import { getMinAgentPrice } from "../config/agentPricing.js";
-import { reserveTokens } from "../services/token.service.js";
+import { consumeTokens, releaseTokens, reserveTokens } from "../services/token.service.js";
 
 export const getOrCreateWallet = async (req, res) => {
     try {
@@ -216,6 +216,173 @@ export const reserveBalance = async (req, res) => {
         });
     }
 }
+
+export const releaseBalance = async (req, res) => {
+    try {
+
+        const { userId, requestId } = req.body ?? {};
+
+        // Validate user ID
+        if (!mongoose.isObjectIdOrHexString(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID",
+            });
+        }
+
+        // Validate request ID
+        if (
+            typeof requestId !== "string" ||
+            !/^[a-zA-Z0-9_-]{16,100}$/.test(requestId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request ID",
+            });
+        }
+
+        // Execute release operation
+        const result = await releaseTokens({
+            userId,
+            requestId,
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: result.duplicate
+                ? "Tokens already released"
+                : "Tokens released successfully",
+            ...result,
+        });
+
+    } catch (error) {
+
+        if (error.message === "RESERVATION_NOT_FOUND") {
+            return res.status(404).json({
+                success: false,
+                message: "Reservation not found",
+            });
+        }
+
+        if (error.message === "TOKENS_ALREADY_CONSUMED") {
+            return res.status(409).json({
+                success: false,
+                message: "Tokens already consumed",
+            });
+        }
+
+        if (error.message === "INVALID_RESERVATION_STATE") {
+            return res.status(409).json({
+                success: false,
+                message: "Invalid reservation state",
+            });
+        }
+
+        console.error(
+            "Release balance error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to release tokens",
+        });
+    }
+};
+
+
+export const consumeBalance = async (req, res) => {
+    try {
+
+        const { userId, requestId } = req.body ?? {};
+
+        // 1. Validate user ID
+        if (!mongoose.isObjectIdOrHexString(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID",
+            });
+        }
+
+        // 2. Validate request ID
+        if (
+            typeof requestId !== "string" ||
+            !/^[a-zA-Z0-9_-]{16,100}$/.test(requestId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request ID",
+            });
+        }
+
+        // 3. Execute consumption
+        const result = await consumeTokens({
+            userId,
+            requestId,
+        });
+
+        // 4. Return response
+        return res.status(200).json({
+            success: true,
+            message: result.duplicate
+                ? "Tokens already consumed"
+                : "Tokens consumed successfully",
+            ...result,
+        });
+
+    } catch (error) {
+
+        const errors = {
+
+            RESERVATION_NOT_FOUND: {
+                status: 404,
+                message: "Reservation not found",
+            },
+
+            WALLET_NOT_FOUND: {
+                status: 404,
+                message: "Wallet not found",
+            },
+
+            TOKENS_ALREADY_RELEASED: {
+                status: 409,
+                message: "Tokens already released",
+            },
+
+            RESERVATION_EXPIRED: {
+                status: 409,
+                message: "Reservation expired",
+            },
+
+            INVALID_RESERVATION_STATE: {
+                status: 409,
+                message: "Invalid reservation state",
+            },
+        };
+
+        if (Object.hasOwn(errors, error.message)) {
+
+            const knownError = errors[error.message];
+
+            return res.status(knownError.status).json({
+                success: false,
+                message: knownError.message,
+            });
+        }
+
+        console.error(
+            "Consume balance error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Server error",
+        });
+    }
+};
+
+
 
 
 
