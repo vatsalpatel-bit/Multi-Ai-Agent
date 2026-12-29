@@ -1,5 +1,5 @@
 import express from "express"
-import { checkBalance, consumeBalance, getOrCreateWallet, releaseBalance, reserveBalance } from "../controllers/wallet.controller.js";
+import { checkBalance, consumeBalance, getOrCreateWallet, getTokenStatus, releaseBalance, reserveBalance } from "../controllers/wallet.controller.js";
 import { verifySignature } from "../middleware/verifySignature.js";
 
 const router = express.Router();
@@ -35,5 +35,6 @@ router.post("/consume", express.raw({
 }), verifySignature, consumeBalance);
 
 
+router.get("/status", getTokenStatus);
 
 export default router;

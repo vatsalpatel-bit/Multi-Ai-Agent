@@ -39,9 +39,7 @@ const Chat = () => {
         activeArtifactId,
         isOpen,
     } = useSelector((state) => state.artifact);
-    console.log(artifacts,
-        activeArtifactId,
-        isOpen,)
+  
     const activeArtifact =
         artifacts.find((item) => item.id === activeArtifactId) ??
         artifacts.at(-1);

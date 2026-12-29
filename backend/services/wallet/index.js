@@ -6,11 +6,13 @@ import connectDB from "./config/db.js";
 
 
 import walletRouter from "./routes/wallet.routes.js";
+import tokenRouter from "./routes/token.routes.js"
 
 // import cors from "cors"
 
 const app = express();
-app.use("/internal/wallet", walletRouter)
+app.use("/internal/wallet", walletRouter);
+
 app.use(express.json());
 
 // app.use(cors({
@@ -18,6 +20,7 @@ app.use(express.json());
 //     credentials: true
 // }))
 
+app.use("/api/v1/wallet", tokenRouter);
 
 const PORT = process.env.PORT;
 

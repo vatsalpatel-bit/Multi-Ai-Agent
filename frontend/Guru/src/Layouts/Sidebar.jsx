@@ -21,7 +21,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const convsersations = useSelector((state) => state.chat.allConversations)
 
   const user = useSelector((state) => state.user.user);
-
+  console.log(user)
   const logoutHandle = async () => {
     try {
       await logoutApi();

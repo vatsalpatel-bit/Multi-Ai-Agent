@@ -57,6 +57,7 @@ reservationSchema.index(
     {
         userId: 1,
         requestId: 1,
+        completedAt: 1,
     },
     {
         unique: true,

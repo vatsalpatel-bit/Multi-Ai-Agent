@@ -2,6 +2,10 @@ import mongoose from "mongoose";
 import Wallet from "../models/wallet.model.js";
 import { getMinAgentPrice } from "../config/agentPricing.js";
 import { consumeTokens, releaseTokens, reserveTokens } from "../services/token.service.js";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
+import Reservation from "../models/reservation.model.js";
 
 export const getOrCreateWallet = async (req, res) => {
     try {
@@ -123,7 +127,7 @@ export const reserveBalance = async (req, res) => {
             requestId,
             agent,
         } = req.body ?? {};
-      
+
         if (!mongoose.isObjectIdOrHexString(userId)) {
             return res.status(400).json({
                 success: false,
@@ -385,7 +389,116 @@ export const consumeBalance = async (req, res) => {
 };
 
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
+export const getTokenStatus = async (req, res) => {
+    try {
+        console.log("reach_1")
+        const userId = req.headers["x-user-id"];
+        const userType = req.headers["x-user-type"];
+
+        if (!userId || userType !== "user") {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        if (!mongoose.isObjectIdOrHexString(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID",
+            });
+        }
+        const { days = "7" } = req.query;
+
+        if (!["7", "30"].includes(days)) {
+            return res.status(400).json({
+                success: false,
+                message: "Days must be either 7 or 30",
+            });
+        }
+
+        const numberOfDays = Number(days);
+        const zone = "Asia/Kolkata";
+
+        const today = dayjs().tz(zone).startOf("day");
+        const startDate = today.subtract(numberOfDays - 1, "day");
+        const endDate = today.add(1, "day");
+
+        const [wallet, usage] = await Promise.all([
+
+            Wallet.findOne({ userId })
+                .select("totalTokens remainingTokens -_id")
+                .lean(),
+
+            Reservation.aggregate([
+                {
+                    $match: {
+                        userId: new mongoose.Types.ObjectId(userId),
+                        status: "CONSUMED",
+                        completedAt: {
+                            $gte: startDate.toDate(),
+                            $lt: endDate.toDate(),
+                        },
+                    },
+                },
+                {
+                    $group: {
+                        _id: {
+                            $dateToString: {
+                                format: "%Y-%m-%d",
+                                date: "$completedAt",
+                                timezone: zone,
+                            },
+                        },
+                        usedTokens: { $sum: "$tokens" },
+                    },
+                },
+            ]),
+        ]);
+
+        if (!wallet) {
+            return res.status(404).json({
+                success: false,
+                message: "Wallet not found",
+            });
+        }
+
+        const usageMap = new Map(
+            usage.map(item => [item._id, item.usedTokens])
+        );
+
+        const usageHistory = Array.from(
+            { length: numberOfDays },
+            (_, i) => {
+                const date = startDate.add(i, "day");
+
+                return {
+                    date: date.format("MMM DD"),
+                    usedTokens: usageMap.get(date.format("YYYY-MM-DD")) ?? 0,
+                };
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                ...wallet,
+                usageHistory,
+            },
+        });
+
+    } catch (error) {
+        console.error("TOKEN STATUS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch token status",
+        });
+    }
+};
 
 
 

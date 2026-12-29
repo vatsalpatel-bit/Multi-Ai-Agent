@@ -28,6 +28,7 @@ import {
 
 import Navbar from "../Layouts/Navbar";
 import Sidebar from "../Layouts/Sidebar";
+import { getTokenStatusApi } from "../Services/walletApi.js";
 
 const TokenStatus = () => {
     const navigate = useNavigate();
@@ -35,7 +36,7 @@ const TokenStatus = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [period, setPeriod] = useState("7d");
+    const [period, setPeriod] = useState("7");
 
     const [tokenData, setTokenData] = useState({
         totalTokens: 0,
@@ -48,32 +49,29 @@ const TokenStatus = () => {
             setLoading(true);
             setError("");
 
-            // const { data } = await axios.get(
-            //     "/api/v1/token/balance",
-            //     { withCredentials: true }
-            // );
+            const { data } = await getTokenStatusApi(period);
+            console.log(data);
+            setTokenData({
+                totalTokens: Number(data.totalTokens) || 0,
+                remainingTokens: Number(data.remainingTokens) || 0,
+                usageHistory: data.usageHistory || [],
+            });
 
-            // setTokenData({
-            //     totalTokens: Number(data.totalTokens) || 0,
-            //     remainingTokens: Number(data.remainingTokens) || 0,
-            //     usageHistory: data.usageHistory || [],
-            // });
+            // const mockTokenData = {
+            //     totalTokens: 10000,
+            //     remainingTokens: 7250,
+            //     usageHistory: [
+            //         { date: "Nov 09", usedTokens: 320 },
+            //         { date: "Nov 10", usedTokens: 450 },
+            //         { date: "Nov 11", usedTokens: 280 },
+            //         { date: "Nov 12", usedTokens: 620 },
+            //         { date: "Nov 13", usedTokens: 510 },
+            //         { date: "Nov 14", usedTokens: 370 },
+            //         { date: "Nov 15", usedTokens: 200 },
+            //     ],
+            // };
 
-            const mockTokenData = {
-                totalTokens: 10000,
-                remainingTokens: 7250,
-                usageHistory: [
-                    { date: "Nov 09", usedTokens: 320 },
-                    { date: "Nov 10", usedTokens: 450 },
-                    { date: "Nov 11", usedTokens: 280 },
-                    { date: "Nov 12", usedTokens: 620 },
-                    { date: "Nov 13", usedTokens: 510 },
-                    { date: "Nov 14", usedTokens: 370 },
-                    { date: "Nov 15", usedTokens: 200 },
-                ],
-            };
-
-            setTokenData(mockTokenData);
+            // setTokenData(mockTokenData);
 
         } catch (err) {
             console.error("Token API Error:", err);
@@ -93,7 +91,7 @@ const TokenStatus = () => {
 
     useEffect(() => {
         fetchTokenBalance();
-    }, []);
+    }, [period]);
 
     const totalTokens = tokenData.totalTokens;
     const remainingTokens = tokenData.remainingTokens;
@@ -113,7 +111,7 @@ const TokenStatus = () => {
         new Intl.NumberFormat("en-IN").format(value);
 
     const chartData = useMemo(() => {
-        const days = period === "7d" ? 7 : 30;
+        const days = period === "7" ? 7 : 30;
 
         return tokenData.usageHistory.slice(-days);
     }, [tokenData.usageHistory, period]);
@@ -341,7 +339,7 @@ const TokenStatus = () => {
                                         </div>
 
                                         <div className="flex rounded-full border border-[#D8CFBC]/15 bg-[#11120D] p-1">
-                                            {["7d", "30d"].map((item) => (
+                                            {["7", "30"].map((item) => (
                                                 <button
                                                     key={item}
                                                     onClick={() => setPeriod(item)}
@@ -350,7 +348,7 @@ const TokenStatus = () => {
                                                         : "text-[#D8CFBC]/60 hover:text-[#FFFBF4]"
                                                         }`}
                                                 >
-                                                    {item === "7d" ? "7 days" : "30 days"}
+                                                    {item === "7" ? "7 " : "30 "}Days
                                                 </button>
                                             ))}
                                         </div>
