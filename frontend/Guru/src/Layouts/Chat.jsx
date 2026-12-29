@@ -21,6 +21,7 @@ import {
     openArtifactPanel,
     closeArtifactPanel,
 } from "../redux/slices/artifactSlice.js";
+import { generateRequestId } from "../Services/utils/generateRequestId.js";
 
 const Chat = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -31,7 +32,7 @@ const Chat = () => {
     const [prompt, setPrompt] = useState("")
     const { id: conversationId } = useParams();
     const dispatch = useDispatch();
-
+    const requestId = generateRequestId();
     const messages = useSelector((state) => state.chat?.allMessages);
     const {
         artifacts,
@@ -130,6 +131,7 @@ const Chat = () => {
                 conversationId,
                 prompt: currentPrompt,
                 agent: selectedAgent,
+                requestId,
             });
 
             if (res.artifacts?.length > 0) {

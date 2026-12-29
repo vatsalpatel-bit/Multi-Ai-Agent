@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 
 export const pptGenAgent = async (state) => {
     try {
-        console.log("1")
+      
         const llm = getAgent("ppt");
         const prompt = `You are a senior presentation strategist, professional PowerPoint content designer, and business storytelling expert.
 
@@ -96,37 +96,37 @@ Although you are generating content rather than designing the actual slides:
 ${state.prompt}`;
 
         const response = await llm.invoke(prompt);
-        console.log("2")
+       
         const content =
             typeof response.content === "string"
                 ? response.content
                 : JSON.stringify(response.content);
-        console.log("2.1")
+       
         // Step 2: Clean LLM response
         const cleanContent = content
             .replace(/^```(?:json)?\s*/i, "")
             .replace(/\s*```$/, "")
             .trim();
-        console.log("2.2")
+       
         const data = JSON.parse(cleanContent);
-        console.log("2.3")
+       
         // Step 3: Generate PPTX Buffer
         const pptBuffer = await generatePPT(data);
-        console.log("2.4")
+     
         if (!Buffer.isBuffer(pptBuffer) || !pptBuffer.length) {
             throw new Error("PowerPoint generation failed");
         }
 
         // Step 4: Generate unique file name
         const fileName = `ppt-${randomUUID()}.pptx`;
-        console.log("3")
+     
         // Step 5: Upload Buffer to S3
         const downloadUrl = await uploadBufferToS3(
             pptBuffer,
             fileName,
             "application/vnd.openxmlformats-officedocument.presentationml.presentation"
         );
-        console.log("4")
+ 
         return {
             ...state,
             success: true,

@@ -217,8 +217,7 @@ Content: ${result.content?.slice(0, 1500)}
             success: true,
             aiResponse: response.content,
             searchImages: images,
-            success: Annotation(),
-            error: Annotation(),
+            error: null
         };
     } catch (error) {
         return {

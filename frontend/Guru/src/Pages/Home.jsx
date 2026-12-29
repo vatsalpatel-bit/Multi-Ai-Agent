@@ -7,6 +7,7 @@ import { useDispatch } from "react-redux";
 import { getConversationApi } from "../Services/chatApi.js";
 import { setAllConversations } from "../redux/slices/chatSlice.js";
 import AgentSelector from "../Layouts/AgentSelector.jsx";
+import { generateRequestId } from "../Services/utils/generateRequestId.js";
 
 const Home = () => {
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ const Home = () => {
         prompt: ""
     });
     const [loading, setLoading] = useState(false);
-
+    const requestId = generateRequestId();
     useEffect(() => {
         const fetchGetConversationApi = async () => {
             const res = await getConversationApi();
@@ -34,10 +35,12 @@ const Home = () => {
 
         try {
             setLoading(true)
+    
             const res = await agentApi({
                 conversationId: message.conversationId,
                 prompt: message.prompt,
-                agent: selectedAgent.trim().toLowerCase()
+                agent: selectedAgent.trim().toLowerCase(),
+                requestId,
             });
             navigate(`/chat/${res.conversationId}`);
         } catch {

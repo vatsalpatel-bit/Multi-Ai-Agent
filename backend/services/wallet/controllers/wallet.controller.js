@@ -123,7 +123,7 @@ export const reserveBalance = async (req, res) => {
             requestId,
             agent,
         } = req.body ?? {};
-
+      
         if (!mongoose.isObjectIdOrHexString(userId)) {
             return res.status(400).json({
                 success: false,
@@ -147,10 +147,12 @@ export const reserveBalance = async (req, res) => {
                 message: "Invalid agent",
             });
         }
+
         const result = await reserveTokens({
             userId,
-            agent,
             requestId,
+            agent,
+
         })
 
         if (result.duplicate) {

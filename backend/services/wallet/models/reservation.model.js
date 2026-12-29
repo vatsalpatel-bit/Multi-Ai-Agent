@@ -42,10 +42,12 @@ const reservationSchema = new mongoose.Schema({
     expiresAt: {
         type: Date,
         required: true,
+        immutable: true,
+        default: () => new Date(Date.now() + 10 * 60 * 1000),
     },
     completedAt: {
         type: Date,
-        required: true,
+        default: null,
     },
 }, {
     timestamps: true

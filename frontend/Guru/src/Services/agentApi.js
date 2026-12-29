@@ -1,11 +1,12 @@
 import api from "./axios.js"
 
-export const agentApi = async ({ conversationId, prompt, agent }) => {
+export const agentApi = async ({ conversationId, prompt, agent, requestId }) => {
     try {
         const res = await api.post("/api/v1/agent/chat", {
             conversationId,
             prompt,
-            agent
+            agent,
+            requestId,
         });
         return res.data;
     } catch (error) {

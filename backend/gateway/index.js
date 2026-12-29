@@ -27,7 +27,7 @@ app.use(
         },
     })
 );
-
+console.log('reach_1')
 app.use(
     "/api/v1/chat",
     guestOrAuthMiddleware,
