@@ -7,14 +7,14 @@ import { router } from "../graph/router.js";
 
 export const agentApi = async (req, res) => {
     try {
-       
+
         const {
             conversationId,
             prompt,
             agent,
             requestId,
         } = req.body ?? {};
-      
+
         if (typeof prompt !== "string" || !prompt.trim()) {
             return res.status(400).json({
                 success: false,
@@ -45,7 +45,7 @@ export const agentApi = async (req, res) => {
                 message: "Unauthorized",
             });
         }
-      
+
         const isRegisteredUser = userType === "user";
 
         if (!["user", "guest"].includes(userType)) {
@@ -96,12 +96,12 @@ export const agentApi = async (req, res) => {
                 });
             }
         }
-        
+
         const routerResult = await router({
             prompt: prompt.trim(),
             agent: agent.toLowerCase(),
         });
-      
+
         if (!routerResult) {
             return res.status(500).json({
                 success: false,
@@ -128,7 +128,7 @@ export const agentApi = async (req, res) => {
                 message: "Invalid agent",
             });
         }
-      
+
         let reservation;
 
         if (isRegisteredUser) {
@@ -177,8 +177,8 @@ export const agentApi = async (req, res) => {
                 });
             }
         }
-        
-    
+
+
         const chatServiceHeaders = {
             "x-user-id": userId,
             "x-user-type": userType
@@ -219,7 +219,7 @@ export const agentApi = async (req, res) => {
                     headers: chatServiceHeaders,
                 }
             );
-           
+
             // Generate AI response
             result = await graph.invoke({
                 conversationId: currentConversationId,
@@ -270,7 +270,7 @@ export const agentApi = async (req, res) => {
                 message: "Request processing failed",
             });
         }
-       
+
         let consumption;
 
         if (isRegisteredUser) {
@@ -298,7 +298,7 @@ export const agentApi = async (req, res) => {
                 });
             }
         }
-      
+
         const response = result.aiResponse.trim();
 
         const images = result.searchImages;
@@ -329,7 +329,7 @@ export const agentApi = async (req, res) => {
             content: response,
 
         });
-       
+
         return res.status(200).json({
             success: true,
             conversationId: currentConversationId,
@@ -340,6 +340,7 @@ export const agentApi = async (req, res) => {
             ...(isRegisteredUser && {
                 usage: {
                     tokensUsed: consumption.tokensUsed,
+                    totalTokens: consumption.totalTokens,
                     remainingTokens: consumption.remainingTokens,
                     version: consumption.version,
                 },

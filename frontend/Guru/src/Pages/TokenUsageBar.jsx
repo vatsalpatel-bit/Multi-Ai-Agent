@@ -28,7 +28,7 @@ import {
 
 import Navbar from "../Layouts/Navbar";
 import Sidebar from "../Layouts/Sidebar";
-import { getTokenStatusApi } from "../Services/walletApi.js";
+import { getTokenStatusApi, tokenPercentageApi } from "../Services/walletApi.js";
 
 const TokenStatus = () => {
     const navigate = useNavigate();
@@ -44,13 +44,12 @@ const TokenStatus = () => {
         usageHistory: [],
     });
 
-    const fetchTokenBalance = async () => {
+    const fetchTokenBalanceApi = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const { data } = await getTokenStatusApi(period);
-            console.log(data);
+            const { data } = await getTokenStatusApi(period);   
             setTokenData({
                 totalTokens: Number(data.totalTokens) || 0,
                 remainingTokens: Number(data.remainingTokens) || 0,
@@ -88,9 +87,10 @@ const TokenStatus = () => {
             setLoading(false);
         }
     };
+    
 
     useEffect(() => {
-        fetchTokenBalance();
+        fetchTokenBalanceApi();
     }, [period]);
 
     const totalTokens = tokenData.totalTokens;
@@ -202,7 +202,7 @@ const TokenStatus = () => {
                             </div>
 
                             <button
-                                onClick={fetchTokenBalance}
+                                onClick={fetchTokenBalanceApi}
                                 disabled={loading}
                                 className="flex items-center gap-2 rounded-full border border-[#D8CFBC]/20 px-4 py-2.5 text-xs text-[#D8CFBC]/80 transition hover:border-[#D8CFBC]/50 hover:text-[#FFFBF4] disabled:opacity-50"
                             >
@@ -231,7 +231,7 @@ const TokenStatus = () => {
                             <p className="text-sm text-red-300">{error}</p>
 
                             <button
-                                onClick={fetchTokenBalance}
+                                onClick={fetchTokenBalanceApi}
                                 className="rounded-full border border-[#D8CFBC]/30 px-5 py-2 text-sm hover:bg-[#D8CFBC] hover:text-[#11120D]"
                             >
                                 Retry

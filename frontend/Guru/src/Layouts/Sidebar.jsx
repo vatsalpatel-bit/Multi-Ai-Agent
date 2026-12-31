@@ -9,6 +9,8 @@ import { useState } from "react";
 import UserMenu from "./UserMenu";
 import LoginPopup from "./LoginPopup.jsx";
 import ConversationMenu from "./ConversationMenu.jsx";
+import { tokenPercentageApi } from "../Services/walletApi.js";
+import { setTokens } from "../redux/slices/tokensSlice.js";
 
 const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const dispatch = useDispatch();
@@ -18,10 +20,12 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState("")
+
   const convsersations = useSelector((state) => state.chat.allConversations)
 
   const user = useSelector((state) => state.user.user);
-  console.log(user)
+  const tokens = useSelector((state) => state.token.tokens);
+
   const logoutHandle = async () => {
     try {
       await logoutApi();
@@ -41,6 +45,20 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
     }
     fetchGetConversationApi();
   }, [dispatch]);
+
+  const fetchTokenPercentageApi = async () => {
+    try {
+      const data = await tokenPercentageApi();
+      dispatch(setTokens(data.tokens))
+
+    } catch (error) {
+      console.error("Token percentage error:", error);
+    }
+  }
+
+  useEffect(() => {
+    fetchTokenPercentageApi();
+  }, []);
 
   const handleConversation = async () => {
     try {
@@ -363,8 +381,8 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
               >
 
                 {(() => {
-                  const remaining = user?.remainingTokens ?? 0;
-                  const total = user?.totalTokens ?? 1000;
+                  const remaining = tokens?.remainingTokens ?? 0;
+                  const total = tokens?.totalTokens ?? 1000;
 
                   const percentage =
                     total > 0

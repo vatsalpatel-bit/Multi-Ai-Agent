@@ -35,7 +35,7 @@ const Home = () => {
 
         try {
             setLoading(true)
-    
+
             const res = await agentApi({
                 conversationId: message.conversationId,
                 prompt: message.prompt,

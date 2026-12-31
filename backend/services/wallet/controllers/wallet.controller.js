@@ -394,7 +394,7 @@ dayjs.extend(timezone);
 
 export const getTokenStatus = async (req, res) => {
     try {
-        console.log("reach_1")
+
         const userId = req.headers["x-user-id"];
         const userType = req.headers["x-user-type"];
 
@@ -499,6 +499,47 @@ export const getTokenStatus = async (req, res) => {
         });
     }
 };
+
+export const tokenPercentage = async (req, res) => {
+    try {
+        const userId = req.headers["x-user-id"];
+        const userType = req.headers["x-user-type"];
+
+        if (!userId || userType !== "user") {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        if (!mongoose.isObjectIdOrHexString(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID",
+            });
+        }
+        const tokens = await Wallet.findOne({ userId }).select("totalTokens  remainingTokens -_id").lean();
+
+        if (!tokens) {
+            return res.status(404).json({
+                success: false,
+                message: "Wallet not found",
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            tokens,
+        })
+    } catch (error) {
+        console.error("TOKEN PERCENTAGE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch tokens",
+        });
+    }
+}
 
 
 

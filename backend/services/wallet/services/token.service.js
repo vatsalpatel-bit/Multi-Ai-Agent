@@ -5,7 +5,7 @@ import Wallet from "../models/wallet.model.js";
 import Transaction from "../models/transaction.model.js";
 
 export const reserveTokens = async ({ userId, requestId, agent, }) => {
-   
+
     const tokens = getAgentPrice(agent);
 
     return mongoose.connection.transaction(async (session) => {
@@ -27,7 +27,7 @@ export const reserveTokens = async ({ userId, requestId, agent, }) => {
                 tokens: existingReservation.tokens,
             }
         };
-       
+
         const wallet = await Wallet.findOneAndUpdate({
             userId,
             remainingTokens: { $gte: tokens }
@@ -51,7 +51,7 @@ export const reserveTokens = async ({ userId, requestId, agent, }) => {
             }
             throw new Error("INSUFFICIENT_TOKENS");
         };
-      
+
         // 6. Create reservation
         const [reservation] = await Reservation.create(
             [
@@ -267,6 +267,7 @@ export const consumeTokens = async ({
                 tokensUsed: reservation.tokens,
                 remainingTokens: wallet.remainingTokens,
                 reservedTokens: wallet.reservedTokens,
+                totalTokens: wallet.totalTokens,
                 version: wallet.version,
             };
         }
@@ -363,7 +364,7 @@ export const consumeTokens = async ({
             tokensUsed: tokens,
             remainingTokens: wallet.remainingTokens,
             reservedTokens: wallet.reservedTokens,
-            totalConsumed: wallet.totalConsumed,
+            totalTokens: wallet.totalTokens,
             version: wallet.version,
         };
     });

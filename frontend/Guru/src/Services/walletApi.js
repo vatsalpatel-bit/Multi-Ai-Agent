@@ -9,3 +9,8 @@ export const getTokenStatusApi = async (period) => {
     );
     return res.data;
 };
+export const tokenPercentageApi = async () => {
+    const res = await api.get("/api/v1/wallet/percentage"
+    );
+    return res.data;
+};

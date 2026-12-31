@@ -22,6 +22,7 @@ import {
     closeArtifactPanel,
 } from "../redux/slices/artifactSlice.js";
 import { generateRequestId } from "../Services/utils/generateRequestId.js";
+import { setTokens } from "../redux/slices/tokensSlice.js";
 
 const Chat = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -39,7 +40,7 @@ const Chat = () => {
         activeArtifactId,
         isOpen,
     } = useSelector((state) => state.artifact);
-  
+
     const activeArtifact =
         artifacts.find((item) => item.id === activeArtifactId) ??
         artifacts.at(-1);
@@ -131,6 +132,9 @@ const Chat = () => {
                 agent: selectedAgent,
                 requestId,
             });
+            const data = res.usage;
+
+            dispatch(setTokens(data))
 
             if (res.artifacts?.length > 0) {
                 dispatch(setArtifacts(res.artifacts));

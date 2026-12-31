@@ -34,7 +34,6 @@ export const checkBalanceApi = async (userId) => {
 
 export const reserveTokenApi = async ({ userId, requestId, agent, }) => {
     try {
-        console.log("reach_5.1")
         const path = "/internal/wallet/reserve";
         const timestamp = Date.now().toString();
         const nonce = crypto.randomUUID();
@@ -44,7 +43,7 @@ export const reserveTokenApi = async ({ userId, requestId, agent, }) => {
             agent,
         });
         const signature = generateSignature("POST", path, timestamp, nonce, body);
-        console.log("reach_5.2")
+        
         const res = await axios.post(`${process.env.WALLET_SERVICE_URL}${path}`, body, {
             headers: {
                 "Content-Type": "application/json",

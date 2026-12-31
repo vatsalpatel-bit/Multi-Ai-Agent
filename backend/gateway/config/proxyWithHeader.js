@@ -12,7 +12,6 @@ export const proxyWithHeader = (serviceUrl) => {
             // Remove any client-supplied identity headers.
             delete proxyReqOpts.headers["x-user-id"];
             delete proxyReqOpts.headers["x-user-type"];
-            console.log("reach_6")
             const user = srcReq.user;
 
             if (user?.userId) {
@@ -22,13 +21,7 @@ export const proxyWithHeader = (serviceUrl) => {
             if (user?.type) {
                 proxyReqOpts.headers["x-user-type"] = String(user.type);
             }
-            console.log("reach_7")
-            // console.log("Gateway user:", user);
-            // console.log("Forwarded headers:", {
-            //     userId: proxyReqOpts.headers["x-user-id"],
-            //     userType: proxyReqOpts.headers["x-user-type"],
-            // });
-
+        
             return proxyReqOpts;
         },
     });
