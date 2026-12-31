@@ -22,14 +22,14 @@ const walletSchema = new mongoose.Schema(
         },
 
         remainingTokens: {
-            type: Number,
-            required: true,
-            default: 0,
-            min: 0,
-            validate: {
-                validator: Number.isSafeInteger,
-                message: "Remaining tokens must be a safe integer",
-            },
+                    type: Number,
+                    required: true,
+                    default: 0,
+                    min: 0,
+                    validate: {
+                        validator: Number.isSafeInteger,
+                        message: "Remaining tokens must be a safe integer",
+                    },
         },
 
         reservedTokens: {
