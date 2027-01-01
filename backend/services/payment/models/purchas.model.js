@@ -1,7 +1,7 @@
 import mongoose from "mongoose"
 
 const purchesSchema = new mongoose.Schema({
-    
+
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         immutable: true,
