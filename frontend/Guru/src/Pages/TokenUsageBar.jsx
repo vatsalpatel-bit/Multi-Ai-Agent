@@ -1,7 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
 import {
     ArrowLeft,
@@ -28,7 +27,7 @@ import {
 
 import Navbar from "../Layouts/Navbar";
 import Sidebar from "../Layouts/Sidebar";
-import { getTokenStatusApi, tokenPercentageApi } from "../Services/walletApi.js";
+import { getTokenStatusApi } from "../Services/walletApi.js";
 
 const TokenStatus = () => {
     const navigate = useNavigate();
@@ -49,28 +48,12 @@ const TokenStatus = () => {
             setLoading(true);
             setError("");
 
-            const { data } = await getTokenStatusApi(period);   
+            const { data } = await getTokenStatusApi(period);
             setTokenData({
                 totalTokens: Number(data.totalTokens) || 0,
                 remainingTokens: Number(data.remainingTokens) || 0,
                 usageHistory: data.usageHistory || [],
             });
-
-            // const mockTokenData = {
-            //     totalTokens: 10000,
-            //     remainingTokens: 7250,
-            //     usageHistory: [
-            //         { date: "Nov 09", usedTokens: 320 },
-            //         { date: "Nov 10", usedTokens: 450 },
-            //         { date: "Nov 11", usedTokens: 280 },
-            //         { date: "Nov 12", usedTokens: 620 },
-            //         { date: "Nov 13", usedTokens: 510 },
-            //         { date: "Nov 14", usedTokens: 370 },
-            //         { date: "Nov 15", usedTokens: 200 },
-            //     ],
-            // };
-
-            // setTokenData(mockTokenData);
 
         } catch (err) {
             console.error("Token API Error:", err);
@@ -87,7 +70,7 @@ const TokenStatus = () => {
             setLoading(false);
         }
     };
-    
+
 
     useEffect(() => {
         fetchTokenBalanceApi();
